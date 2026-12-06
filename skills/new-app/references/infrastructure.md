@@ -235,7 +235,7 @@ Resources:
       Handler: index.handler
       MemorySize: 256
       Role: !GetAtt FederatedSignUpRole.Arn
-      Runtime: nodejs24.x
+      Runtime: nodejs26.x
       Timeout: 5 # Cognito waits at most 5 seconds for a trigger
 
   FederatedSignUpRole:
@@ -444,7 +444,7 @@ Service connections and variable groups are named `aws-<app>`, `<app>-web` and `
 - `deploy_api` (a deployment job, environment `production`): download the artifact, run `DockerInstaller@0`, then `docker load`, then `ECRPushImage@1` (`awsCredentials: aws-<app>`,
   repository `<app>-api`, tag `$(Build.BuildNumber)`, `outputVariable: LatestImage`), then `AWSCLI@1`:
   `lambda update-function-code --function-name <app>-api --image-uri $(LatestImage)`.
-- `build_web` (depends on `build_api`, variable group `<app>-web`): `UseNode@1` (24.x), then `npm install -g corepack@latest && corepack enable`, then
+- `build_web` (depends on `build_api`, variable group `<app>-web`): `UseNode@1` (26.x), then `npm install -g corepack@latest && corepack enable`, then
   `cd web && corepack prepare --activate && yarn && yarn build`, with `env:` mapping each `VITE_*` var from the group. Copy `build/client/.` to the artifact `<app>-web`.
 - `deploy_web`: `S3Upload@1` of the artifact to bucket `<app>-web-app` in us-east-1.
 - With the Worker module, add `build_worker` and `deploy_worker` stages that mirror the API stages with `<app>-worker`.
@@ -455,7 +455,7 @@ Service connections and variable groups are named `aws-<app>`, `<app>-web` and `
 `GooglePlayRelease@4` to the `internal` track. The header comment lists the one-time setup: create the Play Console app, give the Google Play
 service account "Release apps to testing tracks" for `com.<company>.<app>`, upload the keystore secure file, and add the variables.
 
-**`azure-pipelines-ios.yaml`** triggers on the path `ios` with `pr: none` and runs on `macos-15`. It uses cloud-managed automatic signing with an
+**`azure-pipelines-ios.yaml`** triggers on the path `ios` with `pr: none` and runs on `macos-26`. It uses cloud-managed automatic signing with an
 App Store Connect API key, so no .p12 or .mobileprovision is stored in Azure DevOps. The steps are:
 1. Download the `.p8` key with `DownloadSecureFile@1` (`name: appStoreConnectKey`).
 2. `brew install xcodegen && xcodegen generate`

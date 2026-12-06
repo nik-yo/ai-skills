@@ -23,7 +23,7 @@ Build an optional module only if the user picked it in the module question (see 
 
 ## Email (SES)
 
-- **API:** `IEmailNotificationService` in Domain, implemented as `SesEmailNotificationService` (`AWSSDK.SimpleEmailV2 4.0.106.8`). Register it with
+- **API:** `IEmailNotificationService` in Domain, implemented as `SesEmailNotificationService` (`AWSSDK.SimpleEmailV2 4.1.1.1`). Register it with
   `AddAWSService<IAmazonSimpleEmailServiceV2>()` and `AddEmailNotificationService(configuration)`. `EmailConfig` (section `Email`) has `FromAddress`
   (`no-reply@<domain>`) and `Enabled`. With `Enabled = false`, the service only logs messages, which keeps local dev free of SES.
 - **Core usage:** `UserService.LogUserAsync` sends a short welcome email the first time a user signs up, if the email is known. Wrap it in a try/catch
@@ -68,7 +68,7 @@ Build each of these only if the user picked it.
 
 ## AI (Bedrock)
 
-- **API:** `AWSSDK.BedrockRuntime 4.0.101.15`, registered with `AddAWSService<IAmazonBedrockRuntime>()`. `BedrockConfig` has `ModelId`, `PaidModelId` and `MaxTokens`.
+- **API:** `AWSSDK.BedrockRuntime 4.1.1.1`, registered with `AddAWSService<IAmazonBedrockRuntime>()`. `BedrockConfig` has `ModelId`, `PaidModelId` and `MaxTokens`.
   Use the Converse API with an image content block for image analysis. Moderation services (`IImageModerationService` and `ITextModerationService`) return
   allow or block with a reason. `ModerationConfig` has `Enabled` and `ModelId`, and `Enabled = false` skips moderation entirely in local dev.
 - Use the cross-region inference profile IDs (for example `us.amazon.nova-lite-v1:0`). **IAM:** the `us.*` profiles route to other regions, so allow the foundation model
@@ -96,7 +96,7 @@ Build each of these only if the user picked it.
 
 ## Worker & queue (SQS)
 
-- **API:** `AWSSDK.SQS 4.0.100.23`. Producers implement a Domain interface (`I<Thing>Queue`). For local dev, Program.cs swaps in an emulator:
+- **API:** `AWSSDK.SQS 4.1.0.3`. Producers implement a Domain interface (`I<Thing>Queue`). For local dev, Program.cs swaps in an emulator:
   ```csharp
   // Local dev (AppHost) points this at a local SQS-compatible emulator; everything else still uses real AWS.
   var localSqsServiceUrl = builder.Configuration["Sqs:LocalServiceUrl"];
@@ -109,9 +109,9 @@ Build each of these only if the user picked it.
       builder.Services.AddAWSService<IAmazonSQS>();
   }
   ```
-- **Worker project** (`<Company>.<App>.Worker`, an Exe with `PublishReadyToRun`): `Amazon.Lambda.Core 3.4.0`, `Amazon.Lambda.RuntimeSupport 2.3.0`,
+- **Worker project** (`<Company>.<App>.Worker`, an Exe with `PublishReadyToRun`): `Amazon.Lambda.Core 3.4.0`, `Amazon.Lambda.RuntimeSupport 2.3.1`,
   `Amazon.Lambda.Serialization.SystemTextJson 3.0.1`, `Amazon.Lambda.SQSEvents 3.0.1`, and Microsoft.Extensions Configuration.EnvironmentVariables, Configuration.UserSecrets,
-  DependencyInjection and Logging.Console `10.0.14`. It's a top-level program with no host builder, so configure it by hand: add user secrets only in Development, then environment
+  DependencyInjection and Logging.Console `10.0.15`. It's a top-level program with no host builder, so configure it by hand: add user secrets only in Development, then environment
   variables, then build a `ServiceCollection` with the same `AddDatabaseService`, repositories and services the API uses, then `EnsureDatabaseIndexes()`.
   - The handler returns `SQSBatchResponse` and adds each failed record to `BatchItemFailures`, so only failures are retried. Messages are delivered at least once,
     so make processing idempotent. A unique index on whatever the message creates is the simplest way.
@@ -135,7 +135,7 @@ Build each of these only if the user picked it.
 
 ## Payments (Stripe)
 
-- **API:** `Stripe.net 53.1.0`. `IPaymentGatewayService` is implemented by `StripePaymentGatewayService`. `StripeConfig` has `SecretKey`, `WebhookSecret`, one price ID per paid plan, and `AppBaseUrl`.
+- **API:** `Stripe.net 53.2.0`. `IPaymentGatewayService` is implemented by `StripePaymentGatewayService`. `StripeConfig` has `SecretKey`, `WebhookSecret`, one price ID per paid plan, and `AppBaseUrl`.
   `User` gets `Plan` (a `PlanType` enum, default `Free`), `PaymentCustomerId` and `Subscription`, written only through a dedicated `UpdateBillingAsync` repository method.
   - Create the Stripe customer in `POST /users` inside a try/catch that only logs. A payment outage shouldn't block sign-in, and the customer gets created on a later login or at checkout.
   - Index: a unique index on `PaymentCustomerId` with a **partial** filter (`Filter.Type(d => d.PaymentCustomerId, BsonType.String)`), because users without a customer store an explicit
@@ -167,7 +167,7 @@ Firebase Cloud Messaging delivers to both apps: FCM sends to Android directly an
 The web layer doesn't change. Both apps build and run with the Firebase values left empty. Push is then off, which keeps fresh clones and CI green before the Firebase project exists.
 
 - **API:**
-  - `FirebaseAdmin 3.7.0` and `AWSSDK.SimpleSystemsManagement 4.0.104.9` in Infrastructure. Domain has `IPushNotificationService.SendToUserAsync(userId, PushMessage)`
+  - `FirebaseAdmin 3.7.1` and `AWSSDK.SimpleSystemsManagement 4.1.2.1` in Infrastructure. Domain has `IPushNotificationService.SendToUserAsync(userId, PushMessage)`
     (`PushMessage { Title, Body, IDictionary<string, string>? Data }`), implemented by `FcmPushNotificationService`, plus a `LoggingPushNotificationService` that
     only logs. `PushConfig` (section `Push`) has `Enabled`, `ServiceAccountJson` (local dev only, from user secrets) and `ServiceAccountParameter` (an SSM path, used in Lambda).
     `AddPushNotificationService(configuration)` registers the logging service when `Enabled = false`, which is the Development default, so local dev needs no Firebase.
@@ -188,7 +188,7 @@ The web layer doesn't change. Both apps build and run with the Firebase values l
   - **Deletion:** delete the user's devices.
   - **Tests:** the token-reassignment upsert, the delete-only-your-own rule, and the removal of `Unregistered` tokens (with the FCM sender behind a substitute).
 - **Android:**
-  - Catalog: `firebaseBom = "35.1.0"`, `firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }`,
+  - Catalog: `firebaseBom = "35.2.0"`, `firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }`,
     `firebase-messaging = { module = "com.google.firebase:firebase-messaging" }` and
     `kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }` (for `.await()` on the token task).
     Add `implementation(platform(libs.firebase.bom))`, `implementation(libs.firebase.messaging)` and `implementation(libs.kotlinx.coroutines.play.services)`.
@@ -242,7 +242,7 @@ The web layer doesn't change. Both apps build and run with the Firebase values l
     packages:
       Firebase:
         url: https://github.com/firebase/firebase-ios-sdk
-        from: 13.1.1
+        from: 13.2.0
     ```
     Under the `<App>` target, add `dependencies: [{ package: Firebase, product: FirebaseMessaging }]` and
     `entitlements: { path: <App>/<App>.entitlements, properties: { aps-environment: development } }`. Keep `development`. The App Store export switches it to production when it re-signs.

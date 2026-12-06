@@ -45,18 +45,18 @@ Conventions:
 | Project | Package | Version |
 | --- | --- | --- |
 | Api | Amazon.Lambda.AspNetCoreServer.Hosting | 2.2.1 |
-| Api | Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.14 |
-| Api | Microsoft.AspNetCore.OpenApi | 10.0.14 |
-| Api | Microsoft.Extensions.ApiDescription.Server (PrivateAssets all) | 10.0.14 |
-| Api | Scalar.AspNetCore | 2.19.0 |
-| Infrastructure | AWSSDK.Extensions.NETCore.Setup | 4.0.102.8 |
-| Infrastructure | AWSSDK.CognitoIdentityProvider | 4.0.106.7 |
-| Infrastructure | MongoDB.Driver | 3.13.0 |
-| Infrastructure | Microsoft.Extensions.Configuration.Binder | 10.0.14 |
-| AppHost | SDK `Aspire.AppHost.Sdk/13.6.4`, Aspire.Hosting.MongoDB | 13.6.4 |
-| Tests | Microsoft.NET.Test.Sdk 17.14.1, xunit 2.9.3, xunit.runner.visualstudio 3.1.4, NSubstitute 6.2.0, coverlet.collector 6.0.4 | |
+| Api | Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.15 |
+| Api | Microsoft.AspNetCore.OpenApi | 10.0.15 |
+| Api | Microsoft.Extensions.ApiDescription.Server (PrivateAssets all) | 10.0.15 |
+| Api | Scalar.AspNetCore | 3.4.2 |
+| Infrastructure | AWSSDK.Extensions.NETCore.Setup | 4.1.0.4 |
+| Infrastructure | AWSSDK.CognitoIdentityProvider | 4.1.4.1 |
+| Infrastructure | MongoDB.Driver | 3.14.1 |
+| Infrastructure | Microsoft.Extensions.Configuration.Binder | 10.0.15 |
+| AppHost | SDK `Aspire.AppHost.Sdk/17.0.0`, Aspire.Hosting.MongoDB | 17.0.0 |
+| Tests | Microsoft.NET.Test.Sdk 18.12.0, xunit 2.9.3, xunit.runner.visualstudio 3.1.5, NSubstitute 6.2.0, coverlet.collector 10.1.1 | |
 
-The required modules add `AWSSDK.SimpleEmailV2 4.0.106.8` and `AWSSDK.S3 4.0.104.9` to Infrastructure. Optional modules add their own packages (see `modules.md`).
+The required modules add `AWSSDK.SimpleEmailV2 4.1.1.1` and `AWSSDK.S3 4.1.3.1` to Infrastructure. Optional modules add their own packages (see `modules.md`).
 
 ## Project files
 
@@ -453,7 +453,7 @@ COPY ${COPY_FROM} .
 CMD ["<Company>.<App>.Api.dll"]
 ```
 
-The AppHost csproj uses `Sdk="Aspire.AppHost.Sdk/13.6.4"` and sets `<AspireUseCliBundle>true</AspireUseCliBundle>`. Without it, every build
+The AppHost csproj uses `Sdk="Aspire.AppHost.Sdk/17.0.0"` and sets `<AspireUseCliBundle>true</AspireUseCliBundle>`. Without it, every build
 warns with ASPIRE010.
 
 `launchSettings.json` has profiles `http` (`http://localhost:5142`) and `https` (`https://localhost:7048;http://localhost:5142`),
