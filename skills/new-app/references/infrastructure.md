@@ -449,7 +449,7 @@ Service connections and variable groups are named `aws-<app>`, `<app>-web` and `
 - `deploy_web`: `S3Upload@1` of the artifact to bucket `<app>-web-app` in us-east-1.
 - With the Worker module, add `build_worker` and `deploy_worker` stages that mirror the API stages with `<app>-worker`.
 
-**`azure-pipelines-mobile.yaml`** (Android) triggers on the path `android`. It downloads the upload keystore with `DownloadSecureFile@1`, sets
+**`azure-pipelines-android.yaml`** (Android) triggers on the path `android`. It downloads the upload keystore with `DownloadSecureFile@1`, sets
 `<APP>_KEYSTORE_FILE`, `_KEYSTORE_PASSWORD`, `_KEY_ALIAS` and `_KEY_PASSWORD` from secret variables, and runs
 `./gradlew --no-daemon testDebugUnitTest bundleRelease -P<app>.versionCode=$(Build.BuildId)`. It publishes the AAB, then a deployment stage runs
 `GooglePlayRelease@4` to the `internal` track. The header comment lists the one-time setup: create the Play Console app, give the Google Play
